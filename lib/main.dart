@@ -20,7 +20,8 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
   TextEditingController textController = TextEditingController();
   Timer? hungerTimer;
   Timer? winTimer;
-  int winTimerStart = 10;
+  int winTimerStart = 20;
+  int energybar = 50;
   
   void _givePetNap() {
     setState(() {
@@ -37,6 +38,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
     setState(() {
       energyLevel -= 10;
       happinessLevel += 10;
+      _capHappiness();
       _startCountDown();
       _updateHunger();
       
@@ -46,6 +48,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
   void _feedPet() {
     setState(() {
       hungerLevel -= 10;
+      energyLevel -= 10;
       _updateHappiness();
       
     });
@@ -56,6 +59,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
       happinessLevel -= 20;
     } else {
       happinessLevel += 10;
+      _capHappiness();
       _startCountDown();
     }
   }
@@ -73,11 +77,17 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
     });
   }
 
-  
-
   void _updatePetName() {
     setState(() {
       petName = textController.text;
+    });
+  }
+
+  void _capHappiness() {
+    setState(() {
+      if (happinessLevel > 100) {
+        happinessLevel = 100;
+      }
     });
   }
 
@@ -125,7 +135,7 @@ void _lose() {
 
   void _startCountDown() {
     winTimer?.cancel();
-    winTimerStart = 10;
+    winTimerStart = 20;
 
     winTimer = Timer.periodic(Duration(seconds: 1), (timer) {
       if (happinessLevel < 80) {
@@ -240,7 +250,7 @@ void _lose() {
               'Energy Level: $energyLevel',
               style: TextStyle(fontSize: 20.0),
             ),
-            SizedBox(height: 32.0),
+            SizedBox(height: 15.0),
             ElevatedButton(
               onPressed: _playWithPet,
               child: Text('Play with Your Pet'),
@@ -255,6 +265,15 @@ void _lose() {
               onPressed: _givePetNap,
               child: Text('Take a Nap'),
             ),
+            SizedBox(height: 10),
+            Container(
+              width: 250,
+              child: LinearProgressIndicator(
+                value: energyLevel / 100,
+                minHeight: 20,
+                backgroundColor: Colors.grey[300], 
+              )
+            )
           ],
         ),
       ),
