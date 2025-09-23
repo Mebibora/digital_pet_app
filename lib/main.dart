@@ -16,14 +16,26 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
   String petName = "Your Pet";
   int happinessLevel = 50;
   int hungerLevel = 50;
+  int energyLevel = 50;
   TextEditingController textController = TextEditingController();
   Timer? hungerTimer;
   Timer? winTimer;
-  int winTimerStart = 4;
+  int winTimerStart = 10;
   
+  void _givePetNap() {
+    setState(() {
+      energyLevel += 20;
+      if (energyLevel > 100){
+        energyLevel = 100;
+      }
+      hungerLevel += 5;
+      _updateHunger();
+    });
+  }
 
   void _playWithPet() {
     setState(() {
+      energyLevel -= 10;
       happinessLevel += 10;
       _startCountDown();
       _updateHunger();
@@ -54,11 +66,14 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
       if (hungerLevel > 100) {
         hungerLevel = 100;
         happinessLevel -= 20;
+        energyLevel -= 20;
         _lose();
         _startCountDown();
       }
     });
   }
+
+  
 
   void _updatePetName() {
     setState(() {
@@ -88,7 +103,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
 
 void _lose() {
       if (hungerLevel >= 100){
-        if (happinessLevel <= 10){
+        if (happinessLevel <= 10 || energyLevel <= 10){
           showDialog(
             context: context,
             builder: (context) => AlertDialog(
@@ -110,7 +125,7 @@ void _lose() {
 
   void _startCountDown() {
     winTimer?.cancel();
-    winTimerStart = 4;
+    winTimerStart = 10;
 
     winTimer = Timer.periodic(Duration(seconds: 1), (timer) {
       if (happinessLevel < 80) {
@@ -205,19 +220,24 @@ void _lose() {
               'Name: $petName',
               style: TextStyle(fontSize: 20.0),
             ),
-            SizedBox(height:16.0),
+            SizedBox(height:10.0),
             Text(
               _moodText(happinessLevel),
               style: TextStyle(fontSize: 20.0),
             ),
-            SizedBox(height: 16.0),
+            SizedBox(height: 10.0),
             Text(
               'Happiness Level: $happinessLevel',
               style: TextStyle(fontSize: 20.0),
             ),
-            SizedBox(height: 16.0),
+            SizedBox(height: 10.0),
             Text(
               'Hunger Level: $hungerLevel',
+              style: TextStyle(fontSize: 20.0),
+            ),
+            SizedBox(height: 10.0),
+            Text(
+              'Energy Level: $energyLevel',
               style: TextStyle(fontSize: 20.0),
             ),
             SizedBox(height: 32.0),
@@ -225,10 +245,15 @@ void _lose() {
               onPressed: _playWithPet,
               child: Text('Play with Your Pet'),
             ),
-            SizedBox(height: 16.0),
+            SizedBox(height: 10.0),
             ElevatedButton(
               onPressed: _feedPet,
               child: Text('Feed Your Pet'),
+            ),
+            SizedBox(height: 10.0),
+            ElevatedButton(
+              onPressed: _givePetNap,
+              child: Text('Take a Nap'),
             ),
           ],
         ),
