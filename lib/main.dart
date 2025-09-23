@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:async';
 
 void main() {
   runApp(MaterialApp(
@@ -16,8 +17,8 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
   int happinessLevel = 50;
   int hungerLevel = 50;
   TextEditingController textController = TextEditingController();
+  Timer? _timer;
 
-  
   void _playWithPet() {
     setState(() {
       happinessLevel += 10;
@@ -75,6 +76,17 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
       return 'Mood: Unhappy\u{2639}';
     }
   }  
+
+  @override
+  void initState() {
+    super.initState();
+  
+    _timer = Timer.periodic(Duration(seconds: 30), (timer) {
+      setState(() {
+        hungerLevel = hungerLevel + 10;
+      });
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
