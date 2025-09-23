@@ -15,7 +15,9 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
   String petName = "Your Pet";
   int happinessLevel = 50;
   int hungerLevel = 50;
+  TextEditingController textController = TextEditingController();
 
+  
   void _playWithPet() {
     setState(() {
       happinessLevel += 10;
@@ -48,6 +50,12 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
     });
   }
 
+  void _updatePetName() {
+    setState(() {
+      petName = textController.text;
+    });
+  }
+
   Color _moodColor(int happinessLevel) {
     if(happinessLevel > 70){
       return Colors.green;
@@ -57,6 +65,16 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
       return Colors.red;
     }
   }
+
+  String _moodText(int happinessLevel) {
+    if(happinessLevel > 70){
+      return 'Mood: Happy\u{1F600}';
+    } else if (happinessLevel >= 30) {
+      return 'Mood: Neutral\u{1F610}';
+    } else {
+      return 'Mood: Unhappy\u{2639}';
+    }
+  }  
 
   @override
   Widget build(BuildContext context) {
@@ -68,6 +86,21 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
+            Container(
+              width: 300,
+              child: TextField(
+                controller: textController,
+                decoration: InputDecoration(
+                  labelText: 'Name your pet!',
+                  border: OutlineInputBorder(),
+                  
+                ),
+              ),                            
+            ),
+            ElevatedButton(
+              onPressed: _updatePetName,               
+              child: Text('Confirm'),
+            ),
             ColorFiltered(
               colorFilter: ColorFilter.mode(
                 _moodColor(happinessLevel),
@@ -79,8 +112,14 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
                 height: 200,
               ),
             ),
+            
             Text(
               'Name: $petName',
+              style: TextStyle(fontSize: 20.0),
+            ),
+            SizedBox(height:16.0),
+            Text(
+              _moodText(happinessLevel),
               style: TextStyle(fontSize: 20.0),
             ),
             SizedBox(height: 16.0),
