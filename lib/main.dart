@@ -17,12 +17,17 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
   int happinessLevel = 50;
   int hungerLevel = 50;
   TextEditingController textController = TextEditingController();
-  Timer? _timer;
+  Timer? hungerTimer;
+  Timer? winTimer;
+  int winTimerStart = 4;
+  
 
   void _playWithPet() {
     setState(() {
       happinessLevel += 10;
+      _startCountDown();
       _updateHunger();
+      
     });
   }
 
@@ -38,6 +43,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
       happinessLevel -= 20;
     } else {
       happinessLevel += 10;
+      _startCountDown();
     }
   }
 
@@ -47,6 +53,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
       if (hungerLevel > 100) {
         hungerLevel = 100;
         happinessLevel -= 20;
+        _startCountDown();
       }
     });
   }
@@ -75,17 +82,60 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
     } else {
       return 'Mood: Unhappy\u{2639}';
     }
-  }  
+  } 
+
+  void _startCountDown() {
+    winTimer?.cancel();
+    winTimerStart = 4;
+
+    winTimer = Timer.periodic(Duration(seconds: 1), (timer) {
+      if (happinessLevel < 80) {
+        return;
+      }
+      if (winTimerStart > 0) {
+        setState(() {
+          winTimerStart--;
+        });
+      } else {
+        winTimer?.cancel();
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          if (mounted) {
+            showDialog(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: Text('Congratulations!'),
+                content: Text('Your pet is very Happy!'),
+                actions: [
+                  TextButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                    },
+                    child: Text('Done'),
+                  ),
+                ],
+              ),
+            );
+          }
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    winTimer?.cancel();
+    super.dispose();
+  }
 
   @override
   void initState() {
     super.initState();
   
-    _timer = Timer.periodic(Duration(seconds: 30), (timer) {
+    hungerTimer = Timer.periodic(Duration(seconds: 30), (timer) {
       setState(() {
         hungerLevel = hungerLevel + 10;
       });
-    });
+    }); 
   }
 
   @override
