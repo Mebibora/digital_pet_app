@@ -35,6 +35,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
     setState(() {
       hungerLevel -= 10;
       _updateHappiness();
+      
     });
   }
 
@@ -53,6 +54,7 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
       if (hungerLevel > 100) {
         hungerLevel = 100;
         happinessLevel -= 20;
+        _lose();
         _startCountDown();
       }
     });
@@ -83,6 +85,28 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
       return 'Mood: Unhappy\u{2639}';
     }
   } 
+
+void _lose() {
+      if (hungerLevel >= 100){
+        if (happinessLevel <= 10){
+          showDialog(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text('Uh Oh!'),
+              content: Text('Your pet doesn\'t feel so good'),
+              actions: [
+                TextButton(
+                  onPressed: () {
+                    Navigator.of(context).pop();
+                  },
+                  child: Text('Done'),
+                ),
+              ],
+            ),
+          );
+        } return;
+      } return;
+    }
 
   void _startCountDown() {
     winTimer?.cancel();
@@ -119,6 +143,8 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
         });
       }
     });
+
+  
   }
 
   @override
