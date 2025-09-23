@@ -48,6 +48,16 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
     });
   }
 
+  Color _moodColor(int happinessLevel) {
+    if(happinessLevel > 70){
+      return Colors.green;
+    } else if (happinessLevel >= 30) {
+      return Colors.yellow;
+    } else {
+      return Colors.red;
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -58,12 +68,17 @@ class _DigitalPetAppState extends State<DigitalPetApp> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Image.asset(
-              'assets/images/dog1.png',
-              width: 200,
-              height: 200,
+            ColorFiltered(
+              colorFilter: ColorFilter.mode(
+                _moodColor(happinessLevel),
+                BlendMode.modulate,
+              ),
+              child: Image.asset(
+                'assets/images/dog1.png',
+                width: 200,
+                height: 200,
+              ),
             ),
-            
             Text(
               'Name: $petName',
               style: TextStyle(fontSize: 20.0),
